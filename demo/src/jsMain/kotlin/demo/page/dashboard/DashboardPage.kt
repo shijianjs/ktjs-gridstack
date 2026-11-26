@@ -6,7 +6,7 @@ import io.github.shijianjs.ktjs.demo.i18n.Lang
 import io.github.shijianjs.ktjs.demo.i18n.Langs
 import io.github.shijianjs.ktjs.demo.i18n.Translations
 import io.github.shijianjs.ktjs.demo.i18n.texts
-import io.github.shijianjs.ktjs.demo.page.Blocks.exampleBox
+import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.Readout
@@ -80,7 +80,7 @@ internal class DashboardPage : DemoPage() {
         section.body.append(
             Grid.NAME { show(150); add(*buttons.toTypedArray()) },
             status.root,
-            exampleBox(null, viewport),
+            ExampleBox.NAME { add(viewport) },
         )
 
         body.append(section.root)
@@ -147,7 +147,7 @@ internal class DashboardPage : DemoPage() {
         // styled `<div>`: the library only positions items, the visuals are Vaadin's.
         val holder = item.asElement().firstElementChild as? HTMLElement ?: return
         val label = HtmlTagName.p { textContent = cardText(current, index) }
-        holder.append(exampleBox(null, label))
+        holder.append(ExampleBox.NAME { add(label) })
         cardLabels[label] = index
     }
 
