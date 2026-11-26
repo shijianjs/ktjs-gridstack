@@ -585,8 +585,8 @@ klibs.io 从 Maven Central 与 GitHub 自动抓取，无需提交元数据文件
 与 GridStack 打交道有四条已经踩过的约定：
 
 1. **样式表要重挂进 shadow 树**：`gridstack.min.css` 在 `index.html` 里只作用于 document，卡片在本页的
-   shadow root 里。用 `page.addLinkedSheet("gridstack.min.css")` 把它的规则装进 `CSSStyleSheet` 再
-   `addSheet`，否则条目定位与容器规则全都进不来。
+   shadow root 里。用 `page.addLinkedSheet("gridstack.min.css")` 把那张表的绝对 URL 再 `<link>` 进本页
+   shadow 树，否则条目定位与容器规则全都进不来。
 2. **容器必须带 `<grid-stack>` 那个 class**（`ClassName("grid-stack")`）：GridStack 用它找容器，少了它
    `initGrid` 找不到元素。
 3. **要等布局再建**：`createOnceMounted()` 等 `viewport.isConnected && clientWidth >= 200` 才
