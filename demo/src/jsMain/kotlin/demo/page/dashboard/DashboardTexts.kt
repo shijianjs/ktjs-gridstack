@@ -2,9 +2,12 @@ package demo.page.dashboard
 
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
+import io.github.shijianjs.ktjs.dom.i18n.Lang
+import io.github.shijianjs.ktjs.dom.i18n.Localized
 
 /** Every string this page shows, in one language. */
 internal class DashboardTexts(
+    override val i18nLang: Lang,
     val title: String,
     val summary: String,
     val gridHeading: String,
@@ -19,4 +22,4 @@ internal class DashboardTexts(
     /** The sample cards: `title — value`, picked by position. */
     val cardTitles: List<String>,
     val cardValues: List<String>,
-)
+) : Localized

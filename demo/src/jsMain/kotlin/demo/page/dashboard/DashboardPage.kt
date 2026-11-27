@@ -1,21 +1,19 @@
 package demo.page.dashboard
 
 import io.github.shijianjs.ktjs.demo.page.DemoPage
-import io.github.shijianjs.ktjs.demo.i18n.Binder
-import io.github.shijianjs.ktjs.demo.i18n.Lang
-import io.github.shijianjs.ktjs.demo.i18n.Langs
-import io.github.shijianjs.ktjs.demo.i18n.Translations
-import io.github.shijianjs.ktjs.demo.i18n.texts
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
-import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.demo.page.Readout
+import io.github.shijianjs.ktjs.demo.page.SectionBlock
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
+import io.github.shijianjs.ktjs.dom.i18n.Langs
+import io.github.shijianjs.ktjs.dom.i18n.Translations
+import io.github.shijianjs.ktjs.dom.i18n.invoke
 import io.github.shijianjs.ktjs.gridstack.GridStack
 import io.github.shijianjs.ktjs.gridstack.core.GridStackMode
-import io.github.shijianjs.ktjs.gridstack.core.columnCount
 import io.github.shijianjs.ktjs.gridstack.core.asElement
+import io.github.shijianjs.ktjs.gridstack.core.columnCount
 import io.github.shijianjs.ktjs.gridstack.core.gridStackOptions
 import io.github.shijianjs.ktjs.gridstack.core.gridStackWidget
 import io.github.shijianjs.ktjs.gridstack.core.numberOrString
@@ -40,11 +38,7 @@ import web.html.HtmlTagName
  */
 internal class DashboardPage : DemoPage() {
 
-    private val texts = Binder(dashboardTexts)
-
     /** The strings the readout and the sample cards use; kept in step with the switch. */
-    private var current: DashboardTexts = dashboardEnglish
-
     private var grid: GridStack? = null
 
     /** Counts the cards the toolbar added, so a click is visible even when the grid looks alike. */
@@ -75,8 +69,8 @@ internal class DashboardPage : DemoPage() {
         addLinkedSheet("gridstack.min.css")
 
         val section = SectionBlock.NAME { show() }
-        texts.bind(section.heading, { it.gridHeading })
-        texts.bind(section.hint, { it.hint })
+        dashboardTexts.bind(section.heading) { textContent = it.gridHeading }
+        dashboardTexts.bind(section.hint) { textContent = it.hint }
         section.body.append(
             Grid.NAME { show(150); add(*buttons.toTypedArray()) },
             status.root,
@@ -95,6 +89,19 @@ internal class DashboardPage : DemoPage() {
         }
 
         createOnceMounted()
+        dashboardTexts {
+            val copy = it
+            setTitle(copy.title)
+            setSummary(copy.summary)
+            buttons.forEachIndexed { index, button ->
+                button.textContent = copy.labels.getOrElse(index) { "" }
+            }
+            // The labels are the page's own nodes, so they are rewritten in place rather than rebuilt.
+            cardLabels.forEach { (label, index) ->
+                label.textContent = cardText(dashboardTexts.current, index)
+            }
+            grid?.let { refresh(it) }
+        }
     }
 
     /**
@@ -146,7 +153,7 @@ internal class DashboardPage : DemoPage() {
         // GridStack creates the item's content holder; the card inside it is a component, not a
         // styled `<div>`: the library only positions items, the visuals are Vaadin's.
         val holder = item.asElement().firstElementChild as? HTMLElement ?: return
-        val label = HtmlTagName.p { textContent = cardText(current, index) }
+        val label = HtmlTagName.p { textContent = cardText(dashboardTexts.current, index) }
         holder.append(ExampleBox.NAME { add(label) })
         cardLabels[label] = index
     }
@@ -161,34 +168,20 @@ internal class DashboardPage : DemoPage() {
     /** Re-reads the grid: cards, rows, columns and the packing mode. */
     fun refresh(grid: GridStack) {
         status.set(
-            "${current.cards}: ${grid.getGridItems().size}" +
-                " · ${current.rows}: ${grid.getRow().toInt()}" +
-                " · ${current.columns}: ${grid.getColumn().toInt()}" +
-                " · ${current.packing}: ${modeName(grid.getMode())}",
+            "${dashboardTexts.current.cards}: ${grid.getGridItems().size}" +
+                " · ${dashboardTexts.current.rows}: ${grid.getRow().toInt()}" +
+                " · ${dashboardTexts.current.columns}: ${grid.getColumn().toInt()}" +
+                " · ${dashboardTexts.current.packing}: ${modeName(grid.getMode())}",
         )
         status.root.setAttribute("data-cards", "${grid.getGridItems().size}")
         status.root.setAttribute("data-columns", "${grid.getColumn().toInt()}")
-    }
-
-    override fun applyTranslation(lang: Lang) {
-        current = dashboardTexts[lang]
-        setTitle(current.title)
-        setSummary(current.summary)
-        texts.apply(lang)
-        buttons.forEachIndexed { index, button ->
-            button.textContent = current.labels.getOrElse(index) { "" }
-        }
-        // The labels are the page's own nodes, so they are rewritten in place rather than rebuilt.
-        cardLabels.forEach { (label, index) ->
-            label.textContent = cardText(current, index)
-        }
-        grid?.let { refresh(it) }
     }
 
     companion object : DashboardPageDefaultReference() {
         /** The library's own marker class: GridStack reads it to find the container. */
         private val GRID_STACK: ClassName = ClassName("grid-stack")
         private val dashboardEnglish: DashboardTexts = DashboardTexts(
+            i18nLang = Langs.EN,
             title = "Dashboard",
             summary = "The real GridStack engine behind the wrapper: drag a card by its header or resize it " +
                 "from the corner, while the toolbar drives the same grid through `addWidget`, `compact`, " +
@@ -205,6 +198,7 @@ internal class DashboardPage : DemoPage() {
             cardValues = listOf("12.4k", "3,208", "184 ms", "0.4%", "62 GB", "71%"),
         )
         private val dashboardChinese: DashboardTexts = DashboardTexts(
+            i18nLang = Langs.ZH_HANS,
             title = "仪表盘",
             summary = "封装背后的真实 GridStack 引擎：拖动卡片标题移动、拖右下角缩放，工具栏则通过 " +
                 "`addWidget`、`compact`、`column`、`save` 操作同一个网格。",
@@ -219,10 +213,7 @@ internal class DashboardPage : DemoPage() {
             cardTitles = listOf("营收", "注册", "延迟", "错误率", "存储", "留存"),
             cardValues = listOf("12.4k", "3,208", "184 ms", "0.4%", "62 GB", "71%"),
         )
-        private val dashboardTexts: Translations<DashboardTexts> = texts(
-            Langs.EN to dashboardEnglish,
-            Langs.ZH_HANS to dashboardChinese,
-        )
+        private val dashboardTexts: Translations<DashboardTexts> = Translations(dashboardEnglish, dashboardChinese)
         private val ACTIONS: List<Action> = listOf(
             Action("add") { page, grid -> page.addCard(grid) },
             Action("compact") { page, grid -> grid.compact(); page.refresh(grid) },
