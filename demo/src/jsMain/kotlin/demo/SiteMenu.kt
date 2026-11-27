@@ -7,30 +7,44 @@ import io.github.shijianjs.ktjs.demo.nav.Entry
 import io.github.shijianjs.ktjs.demo.nav.Group
 import io.github.shijianjs.ktjs.dom.element.invoke
 
-/** The GridStack version this demo is built against; the navbar shows it under the site name. */
-const val SITE_VERSION: String = "14.1.0"
+object SiteMenu {
 
-/** The documentation site. */
-const val DOCS_URL: String = "https://shijianjs.github.io/ktjs-gridstack/"
+    /** The GridStack version this demo is built against; the navbar shows it under the site name. */
+    const val VERSION: String = "14.1.0"
 
-/** Dokka reference assembled by `pagesSite` next to the demo. */
-const val API_URL: String = "https://shijianjs.github.io/ktjs-gridstack/api/"
+    /** The documentation site. */
+    const val DOCS_URL: String = "https://shijianjs.github.io/ktjs-gridstack/"
 
-/** Source repository, linked from the navbar's link menu. */
-const val SOURCE_URL: String = "https://github.com/shijianjs/ktjs-gridstack"
+    /** Dokka reference assembled by `pagesSite` next to the demo. */
+    const val API_URL: String = "https://shijianjs.github.io/ktjs-gridstack/api/"
 
-internal val START: Group = Group("start", "lucide:sparkles")
+    /** Source repository, linked from the navbar's link menu. */
+    const val SOURCE_URL: String = "https://github.com/shijianjs/ktjs-gridstack"
 
-internal val EXAMPLES: Group = Group("examples", "lucide:play")
+    /** Group ids; `SiteTexts.groupTitles` is keyed by these. */
+    object Groups {
+        const val EXAMPLES: String = "examples"
+        const val START: String = "start"
+    }
 
-/**
- * The site: one entry per page.
- *
- * Adding a page means adding one entry here and its titles in [siteTexts].
- */
-fun siteMenu(): DemoMenu = DemoMenu(
-    listOf(
-        Entry("overview", START, "lucide:sparkles") { OverviewPage.NAME() },
-        Entry("dashboard", EXAMPLES, "lucide:layout-dashboard") { DashboardPage.NAME() },
-    ),
-)
+    /** Page ids; the router keys pages by them, `SiteTexts.pageTitles` is keyed by these. */
+    object Pages {
+        const val DASHBOARD: String = "dashboard"
+        const val OVERVIEW: String = "overview"
+    }
+
+    private val start: Group = Group(Groups.START, "lucide:sparkles")
+
+    private val examples: Group = Group(Groups.EXAMPLES, "lucide:play")
+
+    /**
+     * The site: one entry per page. Adding a page means one entry here and its titles in
+     * [SiteTexts]; the sidebar, the breadcrumb and the router all derive from this list.
+     */
+    val menu: DemoMenu = DemoMenu(
+        listOf(
+            Entry(Pages.OVERVIEW, start, "lucide:sparkles") { OverviewPage.NAME() },
+            Entry(Pages.DASHBOARD, examples, "lucide:layout-dashboard") { DashboardPage.NAME() },
+        ),
+    )
+}
