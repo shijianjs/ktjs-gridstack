@@ -5,6 +5,8 @@ import io.github.shijianjs.ktjs.demo.page.ExampleBox
 import io.github.shijianjs.ktjs.demo.page.Grid
 import io.github.shijianjs.ktjs.demo.page.Readout
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
+import io.github.shijianjs.ktjs.demo.marker.dataActionAttr
+import io.github.shijianjs.ktjs.demo.marker.dataStatusAttr
 import io.github.shijianjs.ktjs.dom.element.invoke
 import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.dom.i18n.Langs
@@ -27,6 +29,9 @@ import web.dom.clickEvent
 import web.events.addHandler
 import web.html.HTMLElement
 import web.html.HtmlTagName
+import demo.dataCardsAttr
+import demo.dataColumnsAttr
+import demo.dataGridAttr
 
 /**
  * The dashboard page: a toolbar, a live grid, and a readout of what the engine currently holds.
@@ -54,7 +59,7 @@ internal class DashboardPage : DemoPage() {
 
     private val viewport: HTMLElement = HtmlTagName.div {
         classList.add(GRID_STACK)
-        dataset["grid"] = ""
+        dataGridAttr.value = true
     }
 
     /** Cards, rows, columns and packing: one line under the toolbar, marked for the e2e suite. */
@@ -62,7 +67,7 @@ internal class DashboardPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { dataset["action"] = action.id }
+        VaadinTagName.button { dataActionAttr.value = action.id }
     }
 
     init {
@@ -78,7 +83,7 @@ internal class DashboardPage : DemoPage() {
         )
 
         body.append(section.root)
-        status.root.dataset["status"] = ""
+        status.root.dataStatusAttr.value = true
 
         buttons.forEachIndexed { index, button ->
             val action = ACTIONS[index]
@@ -173,8 +178,8 @@ internal class DashboardPage : DemoPage() {
                 " · ${dashboardTexts.current.columns}: ${grid.getColumn().toInt()}" +
                 " · ${dashboardTexts.current.packing}: ${modeName(grid.getMode())}",
         )
-        status.root.dataset["cards"] = "${grid.getGridItems().size}"
-        status.root.dataset["columns"] = "${grid.getColumn().toInt()}"
+        status.root.dataCardsAttr.value = grid.getGridItems().size
+        status.root.dataColumnsAttr.value = grid.getColumn().toInt()
     }
 
     companion object : DashboardPageDefaultReference() {
