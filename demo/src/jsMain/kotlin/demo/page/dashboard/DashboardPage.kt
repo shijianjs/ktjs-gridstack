@@ -54,7 +54,7 @@ internal class DashboardPage : DemoPage() {
 
     private val viewport: HTMLElement = HtmlTagName.div {
         classList.add(GRID_STACK)
-        setAttribute("data-grid", "")
+        dataset["grid"] = ""
     }
 
     /** Cards, rows, columns and packing: one line under the toolbar, marked for the e2e suite. */
@@ -62,7 +62,7 @@ internal class DashboardPage : DemoPage() {
 
     /** One button per action, each tagged so the end-to-end suite can address it by name. */
     private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { setAttribute("data-action", action.id) }
+        VaadinTagName.button { dataset["action"] = action.id }
     }
 
     init {
@@ -78,7 +78,7 @@ internal class DashboardPage : DemoPage() {
         )
 
         body.append(section.root)
-        status.root.setAttribute("data-status", "")
+        status.root.dataset["status"] = ""
 
         buttons.forEachIndexed { index, button ->
             val action = ACTIONS[index]
@@ -173,8 +173,8 @@ internal class DashboardPage : DemoPage() {
                 " · ${dashboardTexts.current.columns}: ${grid.getColumn().toInt()}" +
                 " · ${dashboardTexts.current.packing}: ${modeName(grid.getMode())}",
         )
-        status.root.setAttribute("data-cards", "${grid.getGridItems().size}")
-        status.root.setAttribute("data-columns", "${grid.getColumn().toInt()}")
+        status.root.dataset["cards"] = "${grid.getGridItems().size}"
+        status.root.dataset["columns"] = "${grid.getColumn().toInt()}"
     }
 
     companion object : DashboardPageDefaultReference() {
