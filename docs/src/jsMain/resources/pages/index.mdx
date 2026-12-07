@@ -4,14 +4,14 @@ description: Kotlin/JS bindings for GridStack — responsive dashboard layout
 hide_table_of_contents: true
 ---
 
-import logo from '@site/static/img/ktjs-gridstack-logo.png';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 
 {/* The `<ktjs-…>` sections come from the ktjs-docusaurus kit: the Gradle plugin publishes its bundle
     under `static/ktjs-client/`, and `ClientModule.kt` loads it once the page is hydrated. `href`s stay
     relative so the same page works under both locale prefixes; `logo` is imported so the URL carries
     whatever `baseUrl` this site is deployed under. */}
 
-<ktjs-hero logo-src={logo} title="ktjs-gridstack" tagline="Kotlin/JS bindings for GridStack — responsive dashboard layout">
+<ktjs-hero logo-src={useBaseUrl('/img/ktjs-gridstack-logo.svg')} title="ktjs-gridstack" tagline="Kotlin/JS bindings for GridStack — responsive dashboard layout">
 
 <ktjs-action kind="primary" href="intro">Get started</ktjs-action>
 
