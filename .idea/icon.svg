@@ -1,5 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 1024 1024" version="1.1" id="svg72" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="http://www.w3.org/2000/svg" role="img" aria-label="ktjs-gridstack logo">
-  <title>ktjs-gridstack logo</title>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="1024"
+   height="1024"
+   viewBox="0 0 1024 1024"
+   version="1.1"
+   id="svg72"
+   sodipodi:docname="ktjs-gridstack-logo.png_00001_.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview72"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     showgrid="false"
+     inkscape:zoom="0.7890625"
+     inkscape:cx="641.90099"
+     inkscape:cy="378.93069"
+     inkscape:window-width="1920"
+     inkscape:window-height="1010"
+     inkscape:window-x="1913"
+     inkscape:window-y="-6"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg72" />
   <defs
      id="defs22">
     <linearGradient
@@ -14,7 +45,7 @@
          stop-color="#dce3f7"
          id="stop74"
          offset="0"
-         stop-opacity="1" />
+         style="stop-color:#ffce00;stop-opacity:1;" />
       <stop
          offset="1"
          stop-color="#d0dcf5"
@@ -34,7 +65,7 @@
          offset="1"
          stop-color="#d0dcf5"
          id="stop73"
-         stop-opacity="1" />
+         style="stop-color:#ffce00;stop-opacity:1;" />
     </linearGradient>
     <linearGradient
        id="sheet-gradient"
@@ -242,7 +273,7 @@
        fill="url(#parcel-fill-gradient)"
        d="M740 586H821C838 586 849 597 849 613V684C849 700 838 711 822 711H740C725 711 716 700 716 684V613C716 597 725 586 740 586Z"
        id="path31"
-       fill-opacity="1" />
+       style="fill:#ffce00;fill-opacity:1" />
     <path
        fill="url(#tile-gradient)"
        d="M849 621H849C860 621 868 629 868 640V674C868 685 860 693 849 693Z"
@@ -340,14 +371,16 @@
     <path
        fill="url(#lower-ribbon-gradient)"
        d="M 197.19802,661.66337 378,808 H 198 c -14,0 -26,-4 -36,-11 -17,-12 -32.33663,-28 -31.33663,-46 1,-17 10.26732,-37.60396 24.26732,-49.60396 z"
-       id="path50" />
+       id="path50"
+       sodipodi:nodetypes="ccscccc" />
   </g>
   <g
      id="lower-ribbon">
     <path
        fill="url(#lower-ribbon-gradient)"
        d="m 381,495 281,272 c 14,14 22,28 23,44 1,28 -22,51 -51,51 H 448 c -30,0 -53,-13 -75,-34 L 194.66337,660.39604 Z"
-       id="path51" />
+       id="path51"
+       sodipodi:nodetypes="cccssccc" />
   </g>
   <g
      id="arrow-tail">
