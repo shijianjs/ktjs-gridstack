@@ -1,5 +1,7 @@
 # ktjs-gridstack
 
+<p align="center"><img src="docs/src/jsMain/resources/static/img/ktjs-gridstack-logo.svg" width="120" alt="ktjs-gridstack"></p>
+
 GridStack 的 Kotlin/JS 绑定 —— 响应式仪表盘布局
 
 封装覆盖 `gridstack` 14：`GridStack` 类及其全部布局方法、静态入口 `init` / `initAll` / `addGrid`、引擎、完整选项面（含响应式断点与拖拽/缩放/移除选项组），以及控件与几何类型。包按名字导出类，因此模块绑定成 external object、静态入口变成带类型的函数；上游可用选择器调用的方法都另有 `…BySelector` 孪生。
