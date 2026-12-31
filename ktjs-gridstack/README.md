@@ -1,6 +1,6 @@
 # ktjs-gridstack (module)
 
-Kotlin/JS wrapper for [`gridstack`](https://www.npmjs.com/package/gridstack) 14.1.0.
+Kotlin/JS wrapper for [`gridstack`](https://www.npmjs.com/package/gridstack) 14.1.1.
 
 One npm package, one Gradle module, one Kotlin package (`io.github.shijianjs.ktjs.gridstack`) with a
 `core` sub-package for the types and the engine.
@@ -9,7 +9,7 @@ One npm package, one Gradle module, one Kotlin package (`io.github.shijianjs.ktj
 
 ```kotlin
 dependencies {
-    implementation("io.github.shijianjs:ktjs-gridstack:14.1.0-kt.1")
+    implementation("io.github.shijianjs:ktjs-gridstack:14.1.1-kt.1")
 }
 ```
 

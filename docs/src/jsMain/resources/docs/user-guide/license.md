@@ -18,7 +18,7 @@ The wrapper and its documentation are MIT — see `LICENSE` at the repository ro
 
 This repository is MIT licensed as well, so the wrapper and the wrapped package share the same
 license terms. Keep the upstream copyright notice: it is reproduced in the module README and in
-[LICENSE](https://github.com/shijianjs/ktjs-gridstack/blob/master/LICENSE).
+[LICENSE](https://github.com/shijianjs/ktjs-gridstack/blob/main/LICENSE).
 
 The npm dependency is declared as `gridstack` exactly as published; this repository does not
 repackage or relicense it.

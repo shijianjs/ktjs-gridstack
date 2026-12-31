@@ -15,10 +15,10 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("io.github.shijianjs:ktjs-gridstack:14.1.0-kt.1")
+            implementation("io.github.shijianjs:ktjs-gridstack:14.1.1-kt.1")
             // The public API exposes `kotlin-browser`'s `web.*` types, so a consumer must be able to
             // compile against them.
-            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.11.2")
+            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.12.5")
         }
     }
 }
@@ -82,11 +82,5 @@ fun buildDashboard(element: web.html.HTMLElement) {
 
 The element needs the `grid-stack` class and `gridstack.min.css`; every widget the library creates carries `grid-stack-item` and a `grid-stack-item-content` that doubles as the drag handle.
 
-## Build and test
-
-```bash
-./gradlew build                     # compile, Detekt, browser tests
-./gradlew :ktjs-gridstack:jsBrowserTest     # only the wrapper's browser tests
-./gradlew :docs:docusaurusStart     # documentation dev server
-./gradlew pagesSite                 # docs at /, demo at /demo/, Dokka at /api/
-```
+Building this repository, running the tests and refreshing the lock file are covered in
+[Development quick start](../development/quick-start.md).

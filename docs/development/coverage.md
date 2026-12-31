@@ -2,7 +2,7 @@
 
 ## 来源与范围
 
-- 来源：`gridstack` 14.1.0（npm），源码克隆 `S:\workspace\github\gridstack\gridstack.js`
+- 来源：`gridstack` 14.1.1（npm），源码克隆 `S:\workspace\github\gridstack\gridstack.js`
 - 声明文件：`dist/gridstack.d.ts`、`dist/types.d.ts`、`dist/gridstack-engine.d.ts`、`dist/utils.d.ts`
 - 核对日期：2026-11-16
 - 范围：`gridstack` 包的入口导出 —— `GridStack` 类（实例方法与静态入口）、`GridStackEngine`、

@@ -1,6 +1,6 @@
 # Technical decisions
 
-Decisions taken while wrapping `gridstack` 14.1.0. Each one is forced by the upstream declarations or
+Decisions taken while wrapping `gridstack` 14.1.1. Each one is forced by the upstream declarations or
 by a Kotlin/JS limitation; none of them is incidental.
 
 ## 1. The class is reached through a module object, not `@JsModule` on the class
@@ -127,5 +127,5 @@ subdirectories by hand is not.
 ## 15. Localised documentation lives directly under `current/`
 
 Docusaurus resolves a translated doc by its **doc id**, so
-`i18n/zh-Hans/docusaurus-plugin-content-docs/current/guide/api-overview.md` is the only correct place
-for `guide/api-overview`; an extra `docs/` segment silently falls back to the English page.
+`i18n/zh-Hans/docusaurus-plugin-content-docs/current/user-guide/api-overview.md` is the only correct place
+for `user-guide/api-overview`; an extra `docs/` segment silently falls back to the English page.

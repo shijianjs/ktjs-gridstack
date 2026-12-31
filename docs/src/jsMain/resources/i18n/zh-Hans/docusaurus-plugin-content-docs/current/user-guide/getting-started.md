@@ -15,9 +15,9 @@ kotlin {
     }
     sourceSets {
         jsMain.dependencies {
-            implementation("io.github.shijianjs:ktjs-gridstack:14.1.0-kt.1")
+            implementation("io.github.shijianjs:ktjs-gridstack:14.1.1-kt.1")
             // `kotlin-browser` 的 `web.*` 类型出现在公开 API 里，所以消费方要能编译到它们。
-            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.11.2")
+            implementation("org.jetbrains.kotlin-wrappers:kotlin-browser:2026.12.5")
         }
     }
 }
@@ -81,11 +81,4 @@ fun buildDashboard(element: web.html.HTMLElement) {
 
 元素需要 `grid-stack` 类与 `gridstack.min.css`；库创建的每个控件带 `grid-stack-item` 与 `grid-stack-item-content`，后者同时是拖动把手。
 
-## 构建与测试
-
-```bash
-./gradlew build                     # 编译、Detekt、浏览器测试
-./gradlew :ktjs-gridstack:jsBrowserTest     # 只跑 wrapper 的浏览器测试
-./gradlew :docs:docusaurusStart     # 文档开发服务器
-./gradlew pagesSite                 # 文档在 /，演示在 /demo/，Dokka 在 /api/
-```
+仓库的构建、测试与锁文件刷新见[开发快速开始](../development/quick-start.md)。

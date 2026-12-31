@@ -2,7 +2,7 @@
 
 ## ktjs-gridstack 上游 API 对齐
 
-把上游 `gridstack` 14.1.0-kt.1 的类型声明逐个落成 Kotlin/JS 声明，并让 demo、文档、
+把上游 `gridstack` 14.1.1-kt.1 的类型声明逐个落成 Kotlin/JS 声明，并让 demo、文档、
 测试与之一致。
 
 - 总计：31
