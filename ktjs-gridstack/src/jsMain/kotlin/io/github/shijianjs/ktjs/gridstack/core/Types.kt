@@ -180,7 +180,7 @@ external interface GridStackWidget : GridStackPosition {
     var content: String?
     var print: PrintOptions?
     var lazyLoad: Boolean?
-    var sizeToContent: JsAny?
+    var sizeToContent: SizeToContent?
     var resizeToContentParent: String?
     var subGridOpts: GridStackOptions?
 }
@@ -292,9 +292,6 @@ typealias GridStackNodesHandler = (Event, Array<GridStackNode>) -> Unit
 
 /** Receives the event and the drop's previous and new node (`dropped`). */
 typealias GridStackDroppedHandler = (Event, GridStackNode?, GridStackNode) -> Unit
-
-/** The union of the four handler shapes; use the typed `on…` overloads instead when you can. */
-typealias GridStackEventHandlerCallback = (Event, JsAny?, JsAny?) -> Unit
 
 /** The document or element the library resolves selectors against. */
 external interface GridStackRoot

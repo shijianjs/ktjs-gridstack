@@ -93,14 +93,14 @@ external class GridStackEngine(opts: GridStackEngineOptions? = kotlin.js.defined
         node: GridStackNode,
         nodeList: Array<GridStackNode>? = kotlin.js.definedExternally,
         column: Double? = kotlin.js.definedExternally,
-        after: JsAny? = kotlin.js.definedExternally,
+        after: FindAfter? = kotlin.js.definedExternally,
     ): Boolean
 
     /** Adds [node], returning the node that was actually placed. */
     fun addNode(
         node: GridStackNode,
         triggerAddEvent: Boolean? = kotlin.js.definedExternally,
-        after: JsAny? = kotlin.js.definedExternally,
+        after: FindAfter? = kotlin.js.definedExternally,
     ): GridStackNode
 
     /** Removes [node]. */
@@ -140,7 +140,7 @@ external class GridStackEngine(opts: GridStackEngineOptions? = kotlin.js.defined
     /** The node list, cleaned for serialisation. */
     fun save(
         saveElement: Boolean? = kotlin.js.definedExternally,
-        saveCB: JsAny? = kotlin.js.definedExternally,
+        saveCB: SaveFcn? = kotlin.js.definedExternally,
         column: Double? = kotlin.js.definedExternally,
     ): Array<GridStackNode>
 

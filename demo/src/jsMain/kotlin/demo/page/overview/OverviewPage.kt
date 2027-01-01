@@ -76,8 +76,8 @@ internal class OverviewPage : DemoPage() {
                 "value, so a dashboard's layout is a `gridStackOptions` block instead of a dictionary of " +
                 "strings. Changing the column count later is one call: `grid.column(6.0)`.",
             nextHeading = "Reading order",
-            nextBody = "The overview, then the dashboard: drag a card, resize it, and watch the readout " +
-                "follow the engine.",
+            nextBody = "The overview, then the dashboard: the official basic demo with 11 draggable, " +
+                "resizable items rendered by GridStack.renderCB.",
         )
         private val overviewChinese: OverviewTexts = OverviewTexts(
             i18nLang = Langs.ZH_HANS,
@@ -100,7 +100,7 @@ internal class OverviewPage : DemoPage() {
             optionsBody = "列数、单元格高度、间距与排列模式都属于同一个选项值，所以一个仪表盘的版式是 " +
                 "`gridStackOptions` 块，而不是一堆字符串字典。之后改列数是调用一次：`grid.column(6.0)`。",
             nextHeading = "建议顺序",
-            nextBody = "先看概览，再看仪表盘：拖一张卡片、改一次大小，读数会跟着引擎走。",
+            nextBody = "先看概览，再看仪表盘：官方基础示例的 11 个卡片由 GridStack.renderCB 渲染，可拖动、可缩放。",
         )
         private val overviewTexts: Translations<OverviewTexts> = Translations(overviewEnglish, overviewChinese)
     }

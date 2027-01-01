@@ -73,23 +73,14 @@ so they are typed rather than dropped to `JsAny`.
 `SavedLayout(widgets)` / `SavedLayout(options)`, and `widgetsOrNull()` (one `Array.isArray` shim)
 narrows it to the widget list — the case every caller wants.
 
-## 9. Inventory of deliberately loose types
+## 9. All upstream unions are typed
 
-| Member | Kotlin type | Reason |
-| --- | --- | --- |
-| `acceptWidgets` | `JsAny?` | `boolean \| string \| (element) => boolean` |
-| `removable` | `JsAny?` | `boolean \| string` |
-| `alwaysShowResizeHandle` | `JsAny?` | `true \| false \| "mobile"` |
-| `rtl` | `JsAny?` | `boolean \| "auto"` |
-| `engineClass` | `JsAny?` | `typeof GridStackEngine` (a class value) |
-| `DDDragOpt.helper` | `JsAny?` | `"clone" \| (el) => el` |
-| `DDDragOpt.pause` | `JsAny?` | `boolean \| number` |
-| `DDResizeOpt.element` | `JsAny?` | `string \| HTMLElement` |
-| `GridStackWidget.sizeToContent` | `JsAny?` | `boolean \| number` |
-| `GridStackEngine.findEmptyPosition(after)` | `JsAny?` | `GridStackNode \| number` |
-| `GridStack.addRemoveCB`-style statics | not declared | global hooks, see coverage |
-
-Each row is a real upstream union, not a shortcut; all are listed in `coverage.md` as well.
+Every union previously listed as loose now has an opaque `external interface` plus one factory per
+member in `core/Unions.kt`: `AcceptWidgets`, `RemovableOption`, `AlwaysShowResizeHandle`, `RtlOption`,
+`EngineConstructor`, `DragHelper`, `DragPause`, `ResizeHandleElement`, `SizeToContent`, `FindAfter`,
+`SortDirection`, `GridStackElement`, `DragInTarget`, `DragInRoot`. The remaining `JsAny` boundaries
+are generic DOM/event helpers inside `Utils` and `DDGridStack.opts`, where upstream accepts
+heterogeneous command objects.
 
 ## 10. Options are `unsafeJso` builders
 
@@ -98,11 +89,12 @@ fields the caller set. That matters for three upstream behaviours: option mergin
 absent and `undefined` differently from a value), `autoPosition` (absent means “use x/y”),
 `sizeToContent` (absent means “ask the grid”).
 
-## 11. `Utils` is not wrapped
+## 11. `Utils` is reached through `GridStack.Utils`
 
-`Utils` is a class whose 28 members are static DOM helpers; reaching a static on an imported class
-value needs one shim per member. The wrapper covers the grid API instead and records `Utils` as
-“explicitly not done” in `coverage.md`, so nobody assumes it is there by accident.
+Upstream exports `Utils` as a named export *and* assigns `GridStack.Utils = Utils`. Reaching a static
+on an imported class value needs one typed `js(…)` shim per member, so `utils/Utils.kt` exposes all
+35 helpers via `GridStackUtils` while calling `cls.Utils.<method>(...)` on the `GridStack` class —
+the documented form `GridStack.Utils.sort()`.
 
 ## 12. The browser tests assert positions, not pixels
 
@@ -129,3 +121,13 @@ subdirectories by hand is not.
 Docusaurus resolves a translated doc by its **doc id**, so
 `i18n/zh-Hans/docusaurus-plugin-content-docs/current/user-guide/api-overview.md` is the only correct place
 for `user-guide/api-overview`; an extra `docs/` segment silently falls back to the English page.
+
+## 16. The demo is a direct translation of the official basic demo
+
+`demo/web1.html` in the upstream clone (`gridstack/gridstack.js`) is the source of gridstack.com's
+"Basic demo": 11 numbered items with fixed `x/y/w/h`, `cellHeight: 70`, `GridStack.renderCB` and an
+`added removed change` console logger. The demo translates that file 1:1 instead of inventing a
+toolbar, cards or counters. The only two substitutions are an inline Lucide hand SVG for the CDN
+`ion-icon` (no network dependency) and a small shadow-root stylesheet that centres the tiles and
+sets `overflow: hidden` — upstream's `gridstack.css` uses `overflow-y: auto`, which produced
+spurious scrollbars inside short items when nested inside kit boxes.

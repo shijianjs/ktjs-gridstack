@@ -9,9 +9,9 @@ import kotlin.test.assertTrue
 import org.junitpioneer.jupiter.RetryingTest
 
 /**
- * Smoke checks for the demo page: the shell comes from the kit, the dashboard places its cards, its
- * buttons drive the grid through the wrapper, and the language switch relabels the page without
- * rebuilding the layout.
+ * Smoke checks for the demo page: the shell comes from the kit, the dashboard is the official
+ * GridStack basic demo (`demo/web1.html`) with 11 items and no inner scrollbars, and the language
+ * switch relabels the page without rebuilding the layout.
  *
  * The shell lives in a shadow root; Playwright's CSS pierces shadow boundaries, `document.querySelector`
  * does not — so the waits use locators instead of `waitForFunction`.
@@ -32,45 +32,47 @@ class DemoPageTest {
     }
 
     @RetryingTest(maxAttempts = 2)
-    fun `the dashboard starts with four cards`(page: Page) {
+    fun `the dashboard renders the official basic demo with eleven items`(page: Page) {
         openPage(page)
         goToDashboard(page)
         waitForGrid(page)
 
-        assertEquals("4", page.locator("[data-status]").getAttribute("data-cards"), "four sample cards")
-        assertEquals("12", page.locator("[data-status]").getAttribute("data-columns"), "twelve columns")
-        assertTrue(
-            page.locator(".grid-stack .grid-stack-item").first().isVisible(),
-            "GridStack lays the cards out inside the host",
+        val items = page.locator(".grid-stack .grid-stack-item")
+        assertEquals(11, items.count(), "the eleven items from demo/web1.html")
+        val contents = items.locator(".grid-stack-item-content")
+        assertEquals("1", contents.nth(0).textContent())
+        assertEquals("2", contents.nth(1).textContent())
+        assertTrue((contents.nth(2).textContent() ?: "").contains("Drag me!"), "item 3 has the drag hint")
+        assertEquals(1, contents.nth(2).locator("svg").count(), "the hand icon is inlined, no CDN")
+        assertEquals("11", contents.nth(10).textContent())
+
+        // The upstream geometry, written by GridStack onto gs-x/gs-y/gs-w/gs-h.
+        assertEquals("0", items.nth(0).getAttribute("gs-x"))
+        assertEquals("4", items.nth(0).getAttribute("gs-w"))
+        assertEquals("0", items.nth(1).getAttribute("gs-y"))
+        assertEquals("4", items.nth(1).getAttribute("gs-h"))
+        assertEquals("8", items.nth(2).getAttribute("gs-x"))
+        assertEquals("2", items.nth(2).getAttribute("gs-w"))
+    }
+
+    @RetryingTest(maxAttempts = 2)
+    fun `no item has an inner scrollbar`(page: Page) {
+        openPage(page)
+        goToDashboard(page)
+        waitForGrid(page)
+
+        val scrollbars = page.locator(".grid-stack-item-content").evaluateAll(
+            "els => els.filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).length",
+        ) as Int
+        assertEquals(0, scrollbars, "no card overflows into a scrollbar")
+        val overflow = page.locator(".grid-stack-item-content").first().evaluate(
+            "el => getComputedStyle(el).overflowY",
         )
+        assertEquals("hidden", overflow, "upstream's overflow-y: auto is overridden")
     }
 
     @RetryingTest(maxAttempts = 2)
-    fun `the add button inserts a fifth card`(page: Page) {
-        openPage(page)
-        goToDashboard(page)
-        waitForGrid(page)
-
-        page.locator("[data-action=add]").click()
-
-        assertEquals("5", page.locator("[data-status]").getAttribute("data-cards"), "a fifth card appears")
-    }
-
-    @RetryingTest(maxAttempts = 2)
-    fun `the column buttons change the column count`(page: Page) {
-        openPage(page)
-        goToDashboard(page)
-        waitForGrid(page)
-
-        page.locator("[data-action=narrow]").click()
-        assertEquals("6", page.locator("[data-status]").getAttribute("data-columns"), "six columns")
-
-        page.locator("[data-action=wide]").click()
-        assertEquals("12", page.locator("[data-status]").getAttribute("data-columns"), "twelve columns")
-    }
-
-    @RetryingTest(maxAttempts = 2)
-    fun `the language switch relabels the toolbar and keeps the cards`(page: Page) {
+    fun `the language switch relabels the page and keeps the items`(page: Page) {
         openPage(page)
         goToDashboard(page)
         waitForGrid(page)
@@ -79,13 +81,8 @@ class DemoPageTest {
         page.locator("[data-action='lang:zh-Hans']").click()
 
         assertEquals("zh-Hans", page.locator("html").getAttribute("lang"))
-        assertEquals("仪表盘", page.locator("vaadin-side-nav-item[data-route='dashboard']").textContent())
-        assertEquals("新增卡片", page.locator("[data-action=add]").textContent())
-        assertEquals("4", page.locator("[data-status]").getAttribute("data-cards"), "the cards survive the switch")
-        assertTrue(
-            (page.locator(".grid-stack .grid-stack-item").first().textContent() ?: "").contains("营收"),
-            "the card text is rewritten in place",
-        )
+        assertEquals("基础示例", page.locator("gridstack-dashboard-page h1").textContent())
+        assertEquals(11, page.locator(".grid-stack .grid-stack-item").count(), "the items survive the switch")
     }
 
     @RetryingTest(maxAttempts = 2)
@@ -98,7 +95,6 @@ class DemoPageTest {
         openPage(page)
         goToDashboard(page)
         waitForGrid(page)
-        page.locator("[data-action=compact]").click()
 
         assertTrue(consoleErrors.isEmpty(), "console errors: $consoleErrors")
         assertTrue(failedRequests.isEmpty(), "failed requests: $failedRequests")
@@ -113,9 +109,9 @@ class DemoPageTest {
         page.navigate("/", Page.NavigateOptions().setWaitUntil(WaitUntilState.NETWORKIDLE))
     }
 
-    /** GridStack lays the cards out on the first frame; wait until the readout has counted them. */
+    /** GridStack creates the items on the first frame; wait until all eleven are present. */
     private fun waitForGrid(page: Page) {
-        page.locator("[data-status][data-cards='4']").waitFor(Locator.WaitForOptions().setTimeout(20_000.0))
-        page.locator(".grid-stack .grid-stack-item").first().waitFor(Locator.WaitForOptions().setTimeout(20_000.0))
+        page.locator(".grid-stack .grid-stack-item").nth(10)
+            .waitFor(Locator.WaitForOptions().setTimeout(20_000.0))
     }
 }

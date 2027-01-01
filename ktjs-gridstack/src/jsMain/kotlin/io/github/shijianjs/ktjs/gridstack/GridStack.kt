@@ -1,15 +1,21 @@
 package io.github.shijianjs.ktjs.gridstack
 
+import io.github.shijianjs.ktjs.gridstack.core.AddRemoveFcn
 import io.github.shijianjs.ktjs.gridstack.core.AddRemoveOption
 import io.github.shijianjs.ktjs.gridstack.core.CellPosition
 import io.github.shijianjs.ktjs.gridstack.core.ColumnOptions
 import io.github.shijianjs.ktjs.gridstack.core.CompactOptions
+import io.github.shijianjs.ktjs.gridstack.core.DDDragOpt
+import io.github.shijianjs.ktjs.gridstack.core.DragInRoot
+import io.github.shijianjs.ktjs.gridstack.core.DragInTarget
+import io.github.shijianjs.ktjs.gridstack.core.EngineConstructor
 import io.github.shijianjs.ktjs.gridstack.core.GridItemHTMLElement
 import io.github.shijianjs.ktjs.gridstack.core.GridStackDroppedHandler
 import io.github.shijianjs.ktjs.gridstack.core.GridStackElementHandler
 import io.github.shijianjs.ktjs.gridstack.core.GridStackEngine
 import io.github.shijianjs.ktjs.gridstack.core.GridStackEvent
 import io.github.shijianjs.ktjs.gridstack.core.GridStackEventHandler
+import io.github.shijianjs.ktjs.gridstack.core.GridStackEventHandlerCallback
 import io.github.shijianjs.ktjs.gridstack.core.GridStackEvents
 import io.github.shijianjs.ktjs.gridstack.core.GridStackMode
 import io.github.shijianjs.ktjs.gridstack.core.GridStackNode
@@ -20,7 +26,11 @@ import io.github.shijianjs.ktjs.gridstack.core.GridStackWidget
 import io.github.shijianjs.ktjs.gridstack.core.MousePosition
 import io.github.shijianjs.ktjs.gridstack.core.NumberOrString
 import io.github.shijianjs.ktjs.gridstack.core.Position
+import io.github.shijianjs.ktjs.gridstack.core.RenderFcn
+import io.github.shijianjs.ktjs.gridstack.core.ResizeToContentFcn
+import io.github.shijianjs.ktjs.gridstack.core.SaveFcn
 import io.github.shijianjs.ktjs.gridstack.core.SavedLayout
+import io.github.shijianjs.ktjs.gridstack.core.UpdateFcn
 import kotlin.js.JsAny
 import kotlin.js.JsName
 import kotlin.js.definedExternally
@@ -38,6 +48,18 @@ external object GridStackModule {
     /** The `GridStack` class itself. */
     @JsName("GridStack")
     val GridStackClass: JsAny
+
+    /** The `GridStackEngine` class itself, re-exported by the entry point. */
+    @JsName("GridStackEngine")
+    val EngineClass: JsAny
+
+    /** The `Utils` class, whose static methods are exposed by [io.github.shijianjs.ktjs.gridstack.utils.GridStackUtils]. */
+    @JsName("Utils")
+    val UtilsClass: JsAny
+
+    /** The `DDElement` class, re-exported by the entry point. */
+    @JsName("DDElement")
+    val DDElementClass: JsAny
 }
 
 private val constructGridStack: (JsAny, HTMLElement, GridStackOptions?) -> GridStack =
@@ -112,7 +134,7 @@ external class GridStack {
     fun save(
         saveContent: Boolean? = definedExternally,
         saveGridOpt: Boolean? = definedExternally,
-        saveCB: JsAny? = definedExternally,
+        saveCB: SaveFcn? = definedExternally,
         column: Double? = definedExternally,
     ): SavedLayout
 
@@ -189,6 +211,14 @@ external class GridStack {
     /** Registers a `dropped` handler. */
     @JsName("on")
     fun onDropped(name: String, callback: GridStackDroppedHandler): GridStack
+
+    /** Registers any of the four upstream callback shapes; prefer the typed `on…` overloads. */
+    @JsName("on")
+    fun onCallback(name: String, callback: GridStackEventHandlerCallback): GridStack
+
+    /** Registers any of the four upstream callback shapes, by event constant. */
+    @JsName("on")
+    fun onCallback(name: GridStackEvent, callback: GridStackEventHandlerCallback): GridStack
 
     /** Removes every handler registered for [name]. */
     fun off(name: String): GridStack
@@ -307,3 +337,81 @@ fun initAllGrids(options: GridStackOptions? = null, selector: String? = null): A
 
 /** Every event name [GridStack.on] understands. */
 val gridStackEventNames: List<String> get() = GridStackEvents.all
+
+/** Class-level static hooks that replace GridStack's default DOM creation, rendering and saving. */
+object GridStackHooks {
+    /** Creates or removes widget/grid DOM instead of the default `<div class="grid-stack-item">`. */
+    var addRemoveCB: AddRemoveFcn?
+        get() = getAddRemoveCB(GridStackModule.GridStackClass)
+        set(value) = setAddRemoveCB(GridStackModule.GridStackClass, value)
+
+    /** Injects application-specific fields into each saved widget. */
+    var saveCB: SaveFcn?
+        get() = getSaveCB(GridStackModule.GridStackClass)
+        set(value) = setSaveCB(GridStackModule.GridStackClass, value)
+
+    /** Renders widget content, e.g. `el.innerHTML = w.content` for trusted HTML. */
+    var renderCB: RenderFcn?
+        get() = getRenderCB(GridStackModule.GridStackClass)
+        set(value) = setRenderCB(GridStackModule.GridStackClass, value)
+
+    /** Called after a widget has been updated (for example by `load()`). */
+    var updateCB: UpdateFcn?
+        get() = getUpdateCB(GridStackModule.GridStackClass)
+        set(value) = setUpdateCB(GridStackModule.GridStackClass, value)
+
+    /** Overrides the built-in content sizing of `resizeToContent`. */
+    var resizeToContentCB: ResizeToContentFcn?
+        get() = getResizeToContentCB(GridStackModule.GridStackClass)
+        set(value) = setResizeToContentCB(GridStackModule.GridStackClass, value)
+
+    /** Parent class used when sizing content; defaults to `".grid-stack-item-content"`. */
+    var resizeToContentParent: String
+        get() = getResizeToContentParent(GridStackModule.GridStackClass)
+        set(value) = setResizeToContentParent(GridStackModule.GridStackClass, value)
+}
+
+/** Registers a custom engine class for every future grid (`GridStack.registerEngine`). */
+fun registerEngine(engineClass: EngineConstructor) =
+    registerEngineImpl(GridStackModule.GridStackClass, engineClass)
+
+/**
+ * Sets up dragging from outside the grid (a toolbar), upstream `GridStack.setupDragIn`.
+ *
+ * Pass [root] when the toolbar lives in a shadow DOM.
+ */
+fun setupDragIn(
+    dragIn: DragInTarget? = null,
+    dragInOptions: DDDragOpt? = null,
+    widgets: Array<GridStackWidget>? = null,
+    root: DragInRoot? = null,
+) = setupDragInImpl(GridStackModule.GridStackClass, dragIn, dragInOptions, widgets, root)
+
+private val getAddRemoveCB: (JsAny) -> AddRemoveFcn? = js("(cls) => cls.addRemoveCB")
+private val setAddRemoveCB: (JsAny, AddRemoveFcn?) -> Unit =
+    js("(cls, fn) => cls.addRemoveCB = fn === null ? undefined : fn")
+private val getSaveCB: (JsAny) -> SaveFcn? = js("(cls) => cls.saveCB")
+private val setSaveCB: (JsAny, SaveFcn?) -> Unit =
+    js("(cls, fn) => cls.saveCB = fn === null ? undefined : fn")
+private val getRenderCB: (JsAny) -> RenderFcn? = js("(cls) => cls.renderCB")
+private val setRenderCB: (JsAny, RenderFcn?) -> Unit =
+    js("(cls, fn) => cls.renderCB = fn === null ? undefined : fn")
+private val getUpdateCB: (JsAny) -> UpdateFcn? = js("(cls) => cls.updateCB")
+private val setUpdateCB: (JsAny, UpdateFcn?) -> Unit =
+    js("(cls, fn) => cls.updateCB = fn === null ? undefined : fn")
+private val getResizeToContentCB: (JsAny) -> ResizeToContentFcn? = js("(cls) => cls.resizeToContentCB")
+private val setResizeToContentCB: (JsAny, ResizeToContentFcn?) -> Unit =
+    js("(cls, fn) => cls.resizeToContentCB = fn === null ? undefined : fn")
+private val getResizeToContentParent: (JsAny) -> String = js("(cls) => cls.resizeToContentParent")
+private val setResizeToContentParent: (JsAny, String) -> Unit =
+    js("(cls, value) => cls.resizeToContentParent = value")
+private val registerEngineImpl: (JsAny, EngineConstructor) -> Unit =
+    js("(cls, engine) => cls.registerEngine(engine)")
+private val setupDragInImpl:
+    (JsAny, DragInTarget?, DDDragOpt?, Array<GridStackWidget>?, DragInRoot?) -> Unit =
+    js("""(cls, dragIn, opts, widgets, root) => cls.setupDragIn(
+        dragIn === null ? undefined : dragIn,
+        opts === null ? undefined : opts,
+        widgets === null ? undefined : widgets,
+        root === null ? undefined : root
+    )""")

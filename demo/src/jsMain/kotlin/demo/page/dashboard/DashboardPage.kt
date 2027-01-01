@@ -1,112 +1,68 @@
 package demo.page.dashboard
 
+import demo.dataGridAttr
 import io.github.shijianjs.ktjs.demo.page.DemoPage
 import io.github.shijianjs.ktjs.demo.page.ExampleBox
-import io.github.shijianjs.ktjs.demo.page.Grid
-import io.github.shijianjs.ktjs.demo.page.Readout
 import io.github.shijianjs.ktjs.demo.page.SectionBlock
-import io.github.shijianjs.ktjs.demo.marker.dataActionAttr
-import io.github.shijianjs.ktjs.demo.marker.dataStatusAttr
 import io.github.shijianjs.ktjs.dom.element.invoke
-import io.github.shijianjs.ktjs.dom.element.unaryPlus
 import io.github.shijianjs.ktjs.dom.i18n.Langs
 import io.github.shijianjs.ktjs.dom.i18n.Translations
 import io.github.shijianjs.ktjs.dom.i18n.invoke
-import io.github.shijianjs.ktjs.gridstack.GridStack
-import io.github.shijianjs.ktjs.gridstack.core.GridStackMode
-import io.github.shijianjs.ktjs.gridstack.core.asElement
-import io.github.shijianjs.ktjs.gridstack.core.columnCount
+import io.github.shijianjs.ktjs.gridstack.GridStackHooks
+import io.github.shijianjs.ktjs.gridstack.core.GridStackWidget
 import io.github.shijianjs.ktjs.gridstack.core.gridStackOptions
 import io.github.shijianjs.ktjs.gridstack.core.gridStackWidget
 import io.github.shijianjs.ktjs.gridstack.core.numberOrString
 import io.github.shijianjs.ktjs.gridstack.initGrid
-import io.github.shijianjs.ktjs.vaadin.VaadinTagName
-import io.github.shijianjs.ktjs.vaadin.button.ButtonElement
-import kotlin.js.unsafeCast
 import web.animations.requestAnimationFrame
 import web.cssom.ClassName
-import web.dom.clickEvent
-import web.events.addHandler
+import web.cssom.CSSStyleSheet
+import web.html.HtmlSource
 import web.html.HTMLElement
 import web.html.HtmlTagName
-import demo.dataCardsAttr
-import demo.dataColumnsAttr
-import demo.dataGridAttr
 
 /**
- * The dashboard page: a toolbar, a live grid, and a readout of what the engine currently holds.
+ * A direct Kotlin translation of the official GridStack basic demo
+ * (`gridstack/gridstack.js/demo/web1.html`, the "Basic demo" on gridstack.com).
  *
- * GridStack needs its own stylesheet. `index.html` links `gridstack.min.css` (that is how the file
- * ships), but the cards live in this page's shadow tree and document styles do not cross that
- * boundary, so the page re-hosts the sheet through
- * [io.github.shijianjs.ktjs.demo.page.DemoPage.addLinkedSheet].
+ * The 11 numbered items, their `x/y/w/h` geometry, `cellHeight: 70`, `GridStack.renderCB` and the
+ * `added removed change` logger are the upstream ones. No custom toolbar, cards or status readout:
+ * the kit provides the page shell, and the grid itself is plain GridStack.
+ *
+ * GridStack needs its own stylesheet. `index.html` links `gridstack.min.css`, but the cards live in
+ * this page's shadow tree and document styles do not cross that boundary, so the page re-hosts the
+ * sheet through [addLinkedSheet] and adds one small sheet for the centred card look of the official
+ * homepage. [CSSStyleSheet.replaceSync] with `overflow: hidden` also avoids the vertical scrollbars
+ * that upstream's `overflow-y: auto` produces on short items.
  */
 internal class DashboardPage : DemoPage() {
-
-    /** The strings the readout and the sample cards use; kept in step with the switch. */
-    private var grid: GridStack? = null
-
-    /** Counts the cards the toolbar added, so a click is visible even when the grid looks alike. */
-    private var added = 0
-
-    /**
-     * Which sample card each label stands for.
-     *
-     * A card is a real `vaadin-card` the page puts inside the item GridStack created, so a language
-     * switch rewrites the label in place; the layout the user arranged stays exactly as it is.
-     */
-    private val cardLabels = mutableMapOf<HTMLElement, Int>()
-
-    private val viewport: HTMLElement = HtmlTagName.div {
-        classList.add(GRID_STACK)
+    private val gridHost: HTMLElement = HtmlTagName.div {
+        classList.add(ClassName("grid-stack"))
         dataGridAttr.value = true
-    }
-
-    /** Cards, rows, columns and packing: one line under the toolbar, marked for the e2e suite. */
-    private val status = Readout.NAME { show() }
-
-    /** One button per action, each tagged so the end-to-end suite can address it by name. */
-    private val buttons: List<ButtonElement> = ACTIONS.map { action ->
-        VaadinTagName.button { dataActionAttr.value = action.id }
     }
 
     init {
         addLinkedSheet("gridstack.min.css")
+        addSheet(basicDemoSheet())
 
         val section = SectionBlock.NAME { show() }
         dashboardTexts.bind(section.heading) { textContent = it.gridHeading }
         dashboardTexts.bind(section.hint) { textContent = it.hint }
-        section.body.append(
-            Grid.NAME { show(150); add(*buttons.toTypedArray()) },
-            status.root,
-            ExampleBox.NAME { add(viewport) },
-        )
-
+        // The kit's ExampleBox gives the grid full width; Vaadin's vertical layout defaults to
+        // align-items: flex-start, so a bare div would collapse to zero width.
+        section.body.append(ExampleBox.NAME { add(gridHost) })
         body.append(section.root)
-        status.root.dataStatusAttr.value = true
 
-        buttons.forEachIndexed { index, button ->
-            val action = ACTIONS[index]
-            button.clickEvent.addHandler {
-                val target = grid ?: return@addHandler
-                action.run(this, target)
-            }
+        dashboardTexts {
+            setTitle(it.title)
+            setSummary(it.summary)
         }
+
+        // Upstream's renderCB: render w.content as HTML instead of plain text. The content here is
+        // static demo markup, not user input (see upstream's XSS note in demo/web1.html).
+        GridStackHooks.renderCB = { el, w -> el.innerHTML = HtmlSource(w.content ?: "") }
 
         createOnceMounted()
-        dashboardTexts {
-            val copy = it
-            setTitle(copy.title)
-            setSummary(copy.summary)
-            buttons.forEachIndexed { index, button ->
-                button.textContent = copy.labels.getOrElse(index) { "" }
-            }
-            // The labels are the page's own nodes, so they are rewritten in place rather than rebuilt.
-            cardLabels.forEach { (label, index) ->
-                label.textContent = cardText(dashboardTexts.current, index)
-            }
-            grid?.let { refresh(it) }
-        }
     }
 
     /**
@@ -116,123 +72,88 @@ internal class DashboardPage : DemoPage() {
      * attached places every card at column zero.
      */
     private fun createOnceMounted() {
-        if (grid != null) return
-        if (!viewport.isConnected || viewport.clientWidth < 200) {
+        if (!gridHost.isConnected || gridHost.clientWidth < 200) {
             requestAnimationFrame { _ -> createOnceMounted() }
             return
         }
-        val created = initGrid(
+        val grid = initGrid(
             gridStackOptions {
-                column = columnCount(12.0)
-                // A dashboard reads better without the move animation during the first paint.
-                animate = false
-                margin = numberOrString(8.0)
-                cellHeight = numberOrString("80px")
+                cellHeight = numberOrString(70.0)
+                children = OFFICIAL_CHILDREN
             },
-            viewport,
+            gridHost,
         ) ?: return
-        grid = created
-
-        // A `change` listener keeps the readout honest while the user drags or resizes cards.
-        created.on("change") { _, _ -> refresh(created) }
-
-        // Four cards across the 12 columns, so the dashboard reads as a real one.
-        val starts = listOf(0.0 to 1.0, 3.0 to 1.0, 6.0 to 2.0, 9.0 to 1.0)
-        starts.forEachIndexed { index, (x, height) ->
-            addCard(created, index, x, height)
+        grid.on("added removed change") { event, items ->
+            console.log("${event.type} ${items.size} items:" + items.joinToString(" ") { " (x,y)=${it.x},${it.y}" })
         }
-        refresh(created)
-    }
-
-    /** Adds one card to [grid]; the id is unique per call, so a click is visible on its own. */
-    private fun addCard(grid: GridStack, index: Int, x: Double? = null, height: Double = 1.0) {
-        val item = grid.addWidget(
-            gridStackWidget {
-                if (x != null) this.x = x
-                y = 0.0
-                w = 3.0
-                h = height
-                id = "card-$index"
-            },
-        ) ?: return
-        // GridStack creates the item's content holder; the card inside it is a component, not a
-        // styled `<div>`: the library only positions items, the visuals are Vaadin's.
-        val holder = item.asElement().firstElementChild as? HTMLElement ?: return
-        val label = HtmlTagName.p { textContent = cardText(dashboardTexts.current, index) }
-        holder.append(ExampleBox.NAME { add(label) })
-        cardLabels[label] = index
-    }
-
-    /** Adds one card after the sample dashboard; the id is unique per click. */
-    fun addCard(grid: GridStack) {
-        added += 1
-        addCard(grid, grid.getGridItems().size)
-        refresh(grid)
-    }
-
-    /** Re-reads the grid: cards, rows, columns and the packing mode. */
-    fun refresh(grid: GridStack) {
-        status.set(
-            "${dashboardTexts.current.cards}: ${grid.getGridItems().size}" +
-                " · ${dashboardTexts.current.rows}: ${grid.getRow().toInt()}" +
-                " · ${dashboardTexts.current.columns}: ${grid.getColumn().toInt()}" +
-                " · ${dashboardTexts.current.packing}: ${modeName(grid.getMode())}",
-        )
-        status.root.dataCardsAttr.value = grid.getGridItems().size
-        status.root.dataColumnsAttr.value = grid.getColumn().toInt()
     }
 
     companion object : DashboardPageDefaultReference() {
-        /** The library's own marker class: GridStack reads it to find the container. */
-        private val GRID_STACK: ClassName = ClassName("grid-stack")
         private val dashboardEnglish: DashboardTexts = DashboardTexts(
             i18nLang = Langs.EN,
-            title = "Dashboard",
-            summary = "The real GridStack engine behind the wrapper: drag a card by its header or resize it " +
-                "from the corner, while the toolbar drives the same grid through `addWidget`, `compact`, " +
-                "`column` and `save`.",
-            gridHeading = "Live grid",
-            hint = "Everything below is the wrapper's API: `initGrid`, `addWidget`, `compact`, `column`, " +
-                "`save`, and the `change` event.",
-            labels = listOf("Add a card", "Compact", "12 columns", "6 columns", "Save layout"),
-            cards = "Cards",
-            rows = "Rows",
-            columns = "Columns",
-            packing = "Packing",
-            cardTitles = listOf("Revenue", "Signups", "Latency", "Errors", "Storage", "Retention"),
-            cardValues = listOf("12.4k", "3,208", "184 ms", "0.4%", "62 GB", "71%"),
+            title = "Basic demo",
+            summary = "Simple to use, configure, and customize. Drag and drop the items below to try it !",
+            gridHeading = "Demonstration",
+            hint = "The official GridStack basic demo, translated from demo/web1.html: 11 items, " +
+                "cellHeight 70, renderCB, and the added/removed/change logger.",
         )
         private val dashboardChinese: DashboardTexts = DashboardTexts(
             i18nLang = Langs.ZH_HANS,
-            title = "仪表盘",
-            summary = "封装背后的真实 GridStack 引擎：拖动卡片标题移动、拖右下角缩放，工具栏则通过 " +
-                "`addWidget`、`compact`、`column`、`save` 操作同一个网格。",
-            gridHeading = "实时网格",
-            hint = "下面的一切都来自 wrapper 的 API：`initGrid`、`addWidget`、`compact`、`column`、" +
-                "`save`，以及 `change` 事件。",
-            labels = listOf("新增卡片", "紧凑排列", "12 列", "6 列", "保存布局"),
-            cards = "卡片数",
-            rows = "行数",
-            columns = "列数",
-            packing = "排列模式",
-            cardTitles = listOf("营收", "注册", "延迟", "错误率", "存储", "留存"),
-            cardValues = listOf("12.4k", "3,208", "184 ms", "0.4%", "62 GB", "71%"),
+            title = "基础示例",
+            summary = "简单易用、可配置、可定制。拖动下面的卡片试试！",
+            gridHeading = "演示",
+            hint = "GridStack 官方基础示例的翻译，来自 demo/web1.html：11 个卡片、cellHeight 70、" +
+                "renderCB，以及 added/removed/change 事件日志。",
         )
         private val dashboardTexts: Translations<DashboardTexts> = Translations(dashboardEnglish, dashboardChinese)
-        private val ACTIONS: List<Action> = listOf(
-            Action("add") { page, grid -> page.addCard(grid) },
-            Action("compact") { page, grid -> grid.compact(); page.refresh(grid) },
-            Action("wide") { page, grid -> grid.column(12.0); page.refresh(grid) },
-            Action("narrow") { page, grid -> grid.column(6.0); page.refresh(grid) },
-            Action("save") { page, grid -> grid.save(); page.refresh(grid) },
+
+        /** The inline SVG hand from Lucide ("hand", MIT), standing in for the CDN `ion-icon` in web1.html. */
+        private const val HAND_ICON: String =
+            "<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 24 24' " +
+                "fill='none' stroke='#4f46e5' stroke-width='2' stroke-linecap='round' " +
+                "stroke-linejoin='round' style='display:block;margin:0 auto'>" +
+                "<path d='M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2'/>" +
+                "<path d='M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2'/>" +
+                "<path d='M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8'/>" +
+                "<path d='M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6" +
+                "a2 2 0 0 1 2.83-2.82L7 15'/></svg>"
+
+        /** The exact `children` array from `demo/web1.html`, with the hand icon inlined. */
+        private val OFFICIAL_CHILDREN: Array<GridStackWidget> = arrayOf(
+            gridStackWidget { x = 0.0; y = 0.0; w = 4.0; h = 2.0; content = "1" },
+            gridStackWidget { x = 4.0; y = 0.0; w = 4.0; h = 4.0; content = "2" },
+            gridStackWidget {
+                x = 8.0; y = 0.0; w = 2.0; h = 2.0
+                content = "<p style='margin-bottom:0'>Drag me!</p>$HAND_ICON"
+            },
+            gridStackWidget { x = 10.0; y = 0.0; w = 2.0; h = 2.0; content = "4" },
+            gridStackWidget { x = 0.0; y = 2.0; w = 2.0; h = 2.0; content = "5" },
+            gridStackWidget { x = 2.0; y = 2.0; w = 2.0; h = 4.0; content = "6" },
+            gridStackWidget { x = 8.0; y = 2.0; w = 4.0; h = 2.0; content = "7" },
+            gridStackWidget { x = 0.0; y = 4.0; w = 2.0; h = 2.0; content = "8" },
+            gridStackWidget { x = 4.0; y = 4.0; w = 4.0; h = 2.0; content = "9" },
+            gridStackWidget { x = 8.0; y = 4.0; w = 2.0; h = 2.0; content = "10" },
+            gridStackWidget { x = 10.0; y = 4.0; w = 2.0; h = 2.0; content = "11" },
         )
-        /** `title — value`: the one-line content every sample card carries. */
-        private fun cardText(texts: DashboardTexts, index: Int): String {
-            val title = texts.cardTitles.getOrElse(index % texts.cardTitles.size) { "" }
-            val value = texts.cardValues.getOrElse(index % texts.cardValues.size) { "" }
-            return "$title — $value"
+
+        /** Centred, bordered tiles like gridstack.com's basic demo, without inner scrollbars. */
+        private fun basicDemoSheet(): CSSStyleSheet = CSSStyleSheet().apply {
+            replaceSync(
+                """
+                .grid-stack > .grid-stack-item > .grid-stack-item-content {
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  justify-content: center;
+                  text-align: center;
+                  overflow: hidden;
+                  background: #fff;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 4px;
+                  color: #1f2937;
+                }
+                """.trimIndent(),
+            )
         }
-        /** The packing mode's name, as the readout shows it. */
-        private fun modeName(mode: GridStackMode): String = mode.unsafeCast<String>()
     }
 }

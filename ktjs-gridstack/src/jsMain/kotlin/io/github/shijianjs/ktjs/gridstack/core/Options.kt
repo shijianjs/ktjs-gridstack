@@ -1,7 +1,6 @@
 package io.github.shijianjs.ktjs.gridstack.core
 
 import js.objects.unsafeJso
-import kotlin.js.JsAny
 import web.html.HTMLElement
 
 /**
@@ -12,10 +11,10 @@ import web.html.HTMLElement
  */
 external interface GridStackOptions {
     /** Accept widgets dragged in from other grids or from outside: a flag, a class name, or a check. */
-    var acceptWidgets: JsAny?
+    var acceptWidgets: AcceptWidgets?
 
     /** Resize handles always visible (`true`), on hover (`false`), or only on mobile (`"mobile"`). */
-    var alwaysShowResizeHandle: JsAny?
+    var alwaysShowResizeHandle: AlwaysShowResizeHandle?
 
     /** Animate moves (default `true`). */
     var animate: Boolean?
@@ -54,7 +53,7 @@ external interface GridStackOptions {
     var draggable: DDDragOpt?
 
     /** The engine class to construct, so a grid can subclass `GridStackEngine`. */
-    var engineClass: JsAny?
+    var engineClass: EngineConstructor?
 
     /** Packing mode (default `top`). */
     var mode: GridStackMode?
@@ -111,7 +110,7 @@ external interface GridStackOptions {
     var resizable: DDResizeOpt?
 
     /** Allow removal by dragging out: a flag, or the selector of a trash area. */
-    var removable: JsAny?
+    var removable: RemovableOption?
 
     /** Overrides for the remove implementation. */
     var removableOptions: DDRemoveOpt?
@@ -120,7 +119,7 @@ external interface GridStackOptions {
     var row: Double?
 
     /** Right-to-left layout: `true`, `false`, or `auto` (the default). */
-    var rtl: JsAny?
+    var rtl: RtlOption?
 
     /** Size each widget to its content height instead of its `h`. */
     var sizeToContent: Boolean?
@@ -202,7 +201,7 @@ external interface DDDragOpt {
     var appendTo: String?
 
     /** Only place the item after the user pauses. */
-    var pause: JsAny?
+    var pause: DragPause?
 
     /** Scroll the container while dragging (default `true`). */
     var scroll: Boolean?
@@ -211,7 +210,7 @@ external interface DDDragOpt {
     var cancel: String?
 
     /** Drag helper: `clone`, or a factory of your own. */
-    var helper: JsAny?
+    var helper: DragHelper?
 
     var start: ((web.events.Event, DDUIData) -> Unit)?
     var stop: ((web.events.Event) -> Unit)?
@@ -228,7 +227,7 @@ external interface DDResizeOpt {
     var handles: String?
 
     /** Element or selector used instead of the generated handle. */
-    var element: JsAny?
+    var element: ResizeHandleElement?
 }
 
 /** Remove implementation options, upstream `DDRemoveOpt`. */
